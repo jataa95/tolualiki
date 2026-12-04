@@ -21,6 +21,9 @@ export const site = {
   builtBy: { name: "oj.dzn", href: "https://ojdzn.vercel.app/?ref=tolualiki" },
 };
 
+/** sessionStorage key: the intro plays once per session. */
+export const INTRO_KEY = "tolualiki-intro";
+
 export type Theme = "Portraits" | "Scenes" | "Summer Memoirs";
 
 export type Work = {

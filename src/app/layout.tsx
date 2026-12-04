@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Instrument_Serif, Inter_Tight } from "next/font/google";
-import { site, works, faqs, img } from "@/content/site";
+import { site, works, faqs, img, INTRO_KEY } from "@/content/site";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
+import { Preloader } from "@/components/Preloader";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 
@@ -59,8 +60,16 @@ const jsonLd = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${serif.variable} ${sans.variable}`}>
+    <html lang="en" className={`${display.variable} ${serif.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(!sessionStorage.getItem("${INTRO_KEY}")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("preloading")}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
+        <Preloader />
         <span id="top" />
         <a className="skip" href="#main">
           Skip to content

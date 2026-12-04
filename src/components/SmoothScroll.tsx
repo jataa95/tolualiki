@@ -29,7 +29,7 @@ export function SmoothScroll() {
     const lenis = new Lenis({ duration: 1.1, anchors: { offset: -20 }, autoRaf: true });
     window.__lenis = lenis;
     const html = document.documentElement;
-    const sync = () => (html.classList.contains("locked") ? lenis.stop() : lenis.start());
+    const sync = () => (html.classList.contains("locked") || html.classList.contains("preloading") ? lenis.stop() : lenis.start());
     sync();
     const mo = new MutationObserver(sync);
     mo.observe(html, { attributes: true, attributeFilter: ["class"] });

@@ -110,7 +110,6 @@ export function EnquiryForm() {
       <div className="form__foot">
         <button className="btn btn--red" type="submit">
           {site.email ? "Send enquiry" : "Send via Instagram"}
-          <span aria-hidden="true"> →</span>
         </button>
         <p className="form__hint" role="status">
           {status === "copied"

@@ -232,11 +232,6 @@ export const themes: Theme[] = ["Portraits", "Scenes", "Summer Memoirs"];
 export const getWork = (slug: string) => works.find((w) => w.slug === slug);
 export const img = (folder: "works" | "studio", slug: string, small = false) => `/${folder}/${slug}${small ? "-sm" : ""}.webp`;
 
-/** Works that cycle through the hero circle. */
-export const heroWorks = ["the-victor", "arrival", "the-navigator", "presence", "na-man-you-be", "crude-strategy"].map(
-  (s) => getWork(s)!,
-);
-
 export const studio = [
   {
     slug: "artist-at-work",

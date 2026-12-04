@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { site } from "@/content/site";
 import { scrollToId } from "./SmoothScroll";
@@ -22,12 +22,19 @@ export function onSectionClick(e: MouseEvent, id: string, after?: () => void) {
   requestAnimationFrame(() => requestAnimationFrame(() => scrollToId(id)));
 }
 
+/** Masthead: hides while scrolling down, returns on the way up. */
 export function Nav() {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [state, setState] = useState<"top" | "shown" | "hidden">("top");
+  const last = useRef(0);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => {
+      const y = window.scrollY;
+      const down = y > last.current;
+      last.current = y;
+      setState(y < 60 ? "top" : down && y > 240 ? "hidden" : "shown");
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -44,25 +51,35 @@ export function Nav() {
   const close = () => setOpen(false);
 
   return (
-    <header className={`nav ${scrolled ? "is-scrolled" : ""} ${open ? "is-open" : ""}`}>
+    <header className={`nav is-${open ? "shown" : state} ${open ? "is-open" : ""}`}>
       <div className="nav__bar">
         <Link href="/" className="nav__logo" aria-label={`${site.name} — home`} onClick={close}>
-          <span className="nav__dot" aria-hidden="true" />
-          Tolu <em>Aliki</em>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="16" />
+            <ellipse cx="10.5" cy="16" rx="4.6" ry="3.4" />
+            <ellipse cx="21.5" cy="16" rx="4.6" ry="3.4" />
+            <circle cx="10.5" cy="16.6" r="2" />
+            <circle cx="21.5" cy="16.6" r="2" />
+          </svg>
+          <span>
+            Tolu Aliki
+            <small>Painter &amp; Sculptor</small>
+          </span>
         </Link>
         <nav className="nav__links" aria-label="Primary">
-          {links.map((l) => (
+          {links.map((l, i) => (
             <Link key={l.id} href={`/#${l.id}`} onClick={(e) => onSectionClick(e, l.id)}>
+              <sup>{String(i + 1).padStart(2, "0")}</sup>
               {l.label}
             </Link>
           ))}
         </nav>
-        <Link className="btn btn--sm nav__cta" href="/#enquire" onClick={(e) => onSectionClick(e, "enquire")}>
+        <Link className="btn btn--sm btn--ink nav__cta" href="/#enquire" onClick={(e) => onSectionClick(e, "enquire")}>
           Enquire
         </Link>
         <button className="nav__toggle" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((o) => !o)}>
-          <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-          <span aria-hidden="true" className="nav__burger" />
+          <span>{open ? "Close" : "Menu"}</span>
+          <i aria-hidden="true" />
         </button>
       </div>
 
@@ -79,7 +96,7 @@ export function Nav() {
         </ol>
         <div className="menu__foot">
           <a href={site.instagram} target="_blank" rel="noreferrer">
-            Instagram
+            Instagram ↗
           </a>
           <span>{site.city}</span>
         </div>

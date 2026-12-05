@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { site, works, studio, process, exhibitions, words, faqs, getWork, img } from "@/content/site";
+import { getContent, findWork } from "@/content/cms";
 import { Hero } from "@/components/Hero";
 import { WorksGallery } from "@/components/WorksGallery";
 import { EnquiryForm } from "@/components/EnquiryForm";
@@ -9,14 +9,17 @@ import { InViewVideo } from "@/components/InViewVideo";
 import { Reveal } from "@/components/Reveal";
 import { EnquireLink } from "@/components/EnquireLink";
 
-export default function Home() {
-  const featured = getWork("crude-strategy")!;
-  const guarded = getWork("guarded-peace")!;
+export default async function Home() {
+  const content = await getContent();
+  const { site, works, themes, home, studio, process, exhibitions, faqs } = content;
+  const words = home.words;
+  const featured = findWork(content, home.featured)!;
+  const guarded = findWork(content, home.pullQuoteWork)!;
   const years = new Set(works.map((w) => w.year));
 
   return (
     <>
-      <Hero />
+      <Hero site={site} works={works} lede={home.heroLede} />
 
       <div className="marquee" aria-hidden="true">
         <div className="marquee__track">
@@ -47,7 +50,7 @@ export default function Home() {
               {works.length} paintings from {Math.min(...years)} to {Math.max(...years)}. Tap any work to see it larger, read its story, or ask about it.
             </Reveal>
           </header>
-          <WorksGallery />
+          <WorksGallery works={works} themes={themes} />
         </div>
       </section>
 
@@ -55,7 +58,7 @@ export default function Home() {
       <section className="feature" style={{ "--accent": featured.accent, "--on": featured.on } as CSSProperties} aria-labelledby="feature-title">
         <div className="wrap feature__inner">
           <Reveal className="feature__art">
-            <Image src={img("works", featured.slug)} alt={featured.alt} width={featured.w} height={featured.h} sizes="(max-width: 900px) 90vw, 45vw" />
+            <Image src={featured.image} alt={featured.alt} width={featured.w} height={featured.h} sizes="(max-width: 900px) 90vw, 45vw" />
           </Reveal>
           <div className="feature__copy">
             <Reveal as="p" className="eyebrow">
@@ -65,10 +68,10 @@ export default function Home() {
               {featured.title}
             </Reveal>
             <Reveal as="blockquote" className="feature__quote" delay={160}>
-              “Behind every accomplished person is a younger version of themselves who once imagined what they might become.”
+              “{home.featuredQuote}”
             </Reveal>
             <Reveal as="p" delay={220}>
-              {featured.story[1]}
+              {home.featuredText}
             </Reveal>
             <Reveal as="dl" className="specs" delay={280}>
               <div>
@@ -100,7 +103,7 @@ export default function Home() {
       <section id="artist" className="section artist">
         <div className="wrap artist__inner">
           <Reveal className="artist__photo">
-            <Image src={img("studio", "artist-at-work")} alt={studio[0].alt} width={studio[0].w} height={studio[0].h} sizes="(max-width: 900px) 90vw, 40vw" />
+            <Image src={home.artistPhoto.image} alt={home.artistPhoto.alt} width={home.artistPhoto.w} height={home.artistPhoto.h} sizes="(max-width: 900px) 90vw, 40vw" />
             <span className="artist__tag">At work · {site.studio}</span>
           </Reveal>
           <div className="artist__copy">
@@ -111,14 +114,13 @@ export default function Home() {
               Simple, beautiful moments, <em>painted loud</em>
             </Reveal>
             <Reveal as="p" className="lead" delay={160}>
-              Tolu Aliki is a contemporary Nigerian painter and sculptor working from {site.studio} in Lagos.
+              {home.artistLead}
             </Reveal>
-            <Reveal as="p" delay={220}>
-              Aliki’s figures are instantly recognisable: heavy-lidded, oversized eyes, clean black outlines, and grounds of saturated red, orange, pink and sky blue. Out of that bold language come quiet subjects — a couple before a journey, a family at a doorway, a woman doing absolutely nothing on a summer afternoon, a collector holding the book of his life&apos;s work.
-            </Reveal>
-            <Reveal as="p" delay={260}>
-              Across more than a decade of painting, the themes return: love and the boundaries that protect it, family and the effort to stay connected, ambition and the long road to it. The colour is joyful; the feeling underneath is tender.
-            </Reveal>
+            {home.artistBio.map((para, n) => (
+              <Reveal as="p" key={n} delay={220 + n * 40}>
+                {para}
+              </Reveal>
+            ))}
             <Reveal as="dl" className="specs specs--light" delay={300}>
               <div>
                 <dt>Practice</dt>
@@ -149,10 +151,10 @@ export default function Home() {
         </div>
         <Reveal className="wrap pull" style={{ "--accent": guarded.accent } as CSSProperties}>
           <p>
-            “Love can exist alongside <em>healthy boundaries.</em>”
+            “{home.pullQuote} <em>{home.pullQuoteHighlight}</em>”
           </p>
           <Link href={`/works/${guarded.slug}`} className="pull__cite">
-            <Image src={img("works", guarded.slug, true)} alt="" width={64} height={74} />
+            <Image src={guarded.thumb} alt="" width={64} height={74} />
             <span>
               From <strong>{guarded.title}</strong>, {guarded.year}
             </span>
@@ -173,7 +175,7 @@ export default function Home() {
           </header>
           <ol className="steps">
             {process.map((p, n) => (
-              <Reveal as="li" key={p.n} className="step" delay={n * 100}>
+              <Reveal as="li" key={`${p.n}-${p.title}`} className="step" delay={n * 100}>
                 <span className="step__n">{p.n}</span>
                 <h3>{p.title}</h3>
                 <p>{p.body}</p>
@@ -183,8 +185,8 @@ export default function Home() {
         </div>
         <div className="strip" tabIndex={0} aria-label="Studio photographs, scroll sideways">
           {studio.map((s) => (
-            <figure key={s.slug} className="strip__item">
-              <Image src={img("studio", s.slug)} alt={s.alt} width={s.w} height={s.h} sizes="(max-width: 700px) 80vw, 34vw" />
+            <figure key={s.key} className="strip__item">
+              <Image src={s.image} alt={s.alt} width={s.w} height={s.h} sizes="(max-width: 700px) 80vw, 34vw" />
               <figcaption>{s.caption}</figcaption>
             </figure>
           ))}
@@ -203,7 +205,7 @@ export default function Home() {
             </Reveal>
             <ul className="shows__list">
               {exhibitions.map((e, n) => (
-                <Reveal as="li" key={e.title} delay={120 + n * 80}>
+                <Reveal as="li" key={`${e.title}-${n}`} delay={120 + n * 80}>
                   <div className="shows__row">
                     <h3>{e.title}</h3>
                     <span>{[e.place, e.date].filter(Boolean).join(" · ")}</span>
@@ -216,10 +218,10 @@ export default function Home() {
           <div className="shows__media">
             <Reveal className="shows__gallery">
               <Image
-                src={img("studio", "exhibition-gallery")}
-                alt="A white-walled gallery with track lighting showing four large Aliki paintings and three sculpted heads on plinths."
-                width={1440}
-                height={1440}
+                src={home.exhibitionPhoto.image}
+                alt={home.exhibitionPhoto.alt}
+                width={home.exhibitionPhoto.w}
+                height={home.exhibitionPhoto.h}
                 sizes="(max-width: 900px) 90vw, 36vw"
               />
             </Reveal>
@@ -244,9 +246,9 @@ export default function Home() {
           </header>
           <div className="faq__list">
             {faqs.map((f, n) => (
-              <Reveal as="details" key={f.q} className="qa" delay={n * 60}>
+              <Reveal as="details" key={`${f.q}-${n}`} className="qa" delay={n * 60}>
                 <summary>
-                  <span className="qa__n">0{n + 1}</span>
+                  <span className="qa__n">{String(n + 1).padStart(2, "0")}</span>
                   {f.q}
                   <i aria-hidden="true" />
                 </summary>
@@ -278,7 +280,7 @@ export default function Home() {
             </Reveal>
           </div>
           <Reveal className="enquire__form" delay={120}>
-            <EnquiryForm />
+            <EnquiryForm site={site} works={works} />
           </Reveal>
         </div>
       </section>

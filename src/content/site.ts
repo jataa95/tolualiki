@@ -316,3 +316,27 @@ export const faqs = [
     a: "Galleries, collectors and press are welcome to get in touch about studio visits, loans and exhibitions.",
   },
 ];
+
+/** Homepage text. Once the CMS is connected, these are only defaults: edit them at /studio → Homepage. */
+export const home = {
+  heroLede: "Big colour for quiet moments. Portraits of love, family and ambition — oversized eyes, clean black lines and grounds of red, pink and sky blue, painted in acrylic in Lagos.",
+  words,
+  featured: "crude-strategy",
+  featuredQuote: "Behind every accomplished person is a younger version of themselves who once imagined what they might become.",
+  featuredText: getWork("crude-strategy")!.story[1],
+  artistLead: `Tolu Aliki is a contemporary Nigerian painter and sculptor working from ${site.studio} in Lagos.`,
+  artistBio: [
+    "Aliki’s figures are instantly recognisable: heavy-lidded, oversized eyes, clean black outlines, and grounds of saturated red, orange, pink and sky blue. Out of that bold language come quiet subjects — a couple before a journey, a family at a doorway, a woman doing absolutely nothing on a summer afternoon, a collector holding the book of his life's work.",
+    "Across more than a decade of painting, the themes return: love and the boundaries that protect it, family and the effort to stay connected, ambition and the long road to it. The colour is joyful; the feeling underneath is tender.",
+  ],
+  pullQuote: "Love can exist alongside",
+  pullQuoteHighlight: "healthy boundaries.",
+  pullQuoteWork: "guarded-peace",
+};
+
+export const exhibitionPhoto = {
+  slug: "exhibition-gallery",
+  w: 1440,
+  h: 1440,
+  alt: "A white-walled gallery with track lighting showing four large Aliki paintings and three sculpted heads on plinths.",
+};

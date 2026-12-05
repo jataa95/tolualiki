@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { site, works } from "@/content/site";
+import type { Content } from "@/content/cms";
 import { FooterLinks } from "./FooterLinks";
 
-export function Footer() {
+export function Footer({ site, works }: Pick<Content, "site" | "works">) {
   return (
     <footer className="footer">
       <div className="footer__inner">

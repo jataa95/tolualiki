@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { works, themes, img, type Theme, type Work } from "@/content/site";
+import type { Theme, Work } from "@/content/cms";
 import { onSectionClick } from "./Nav";
 
 type Filter = "All" | Theme;
 
-export function WorksGallery() {
+export function WorksGallery({ works, themes }: { works: Work[]; themes: Theme[] }) {
   const [filter, setFilter] = useState<Filter>("All");
   const [open, setOpen] = useState<number | null>(null);
   const list = filter === "All" ? works : works.filter((w) => w.theme === filter);
@@ -30,7 +30,7 @@ export function WorksGallery() {
         {list.map((w, n) => (
           <li key={w.slug} className={`card card--${shape(w)}`} style={{ "--accent": w.accent, "--on": w.on, "--n": n } as CSSProperties}>
             <button className="card__frame" onClick={() => setOpen(n)} aria-label={`Open ${w.title} larger`}>
-              <Image src={img("works", w.slug, true)} alt={w.alt} width={w.w} height={w.h} sizes="(max-width: 700px) 92vw, 40vw" />
+              <Image src={w.thumb} alt={w.alt} width={w.w} height={w.h} sizes="(max-width: 700px) 92vw, 40vw" />
               <span className="card__zoom" aria-hidden="true">
                 View
               </span>
@@ -104,7 +104,7 @@ function Lightbox({ list, index, onIndex, onClose }: { list: Work[]; index: numb
       </button>
       <figure className="lightbox__fig">
         <div className="lightbox__img" key={w.slug}>
-          <Image src={img("works", w.slug)} alt={w.alt} width={w.w} height={w.h} sizes="90vw" />
+          <Image src={w.image} alt={w.alt} width={w.w} height={w.h} sizes="90vw" />
         </div>
         <figcaption className="lightbox__cap">
           <span className="lightbox__count">

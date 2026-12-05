@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { site, works, getWork } from "@/content/site";
+import type { Content } from "@/content/cms";
 
 const OTHER = [
   { value: "commission", label: "A commissioned portrait" },
@@ -14,20 +14,21 @@ const OTHER = [
  * Enquiry form without a backend. With a studio email configured it opens a
  * pre-filled email; otherwise it copies the message and opens an Instagram DM.
  */
-export function EnquiryForm() {
+export function EnquiryForm({ site, works }: Pick<Content, "site" | "works">) {
+  const getWork = (slug: string) => works.find((w) => w.slug === slug);
   const [interest, setInterest] = useState("commission");
   const [status, setStatus] = useState<"idle" | "copied">("idle");
 
   useEffect(() => {
     const onPick = (e: Event) => {
       const v = (e as CustomEvent<string>).detail;
-      if (getWork(v) || OTHER.some((o) => o.value === v)) setInterest(v);
+      if (works.some((w) => w.slug === v) || OTHER.some((o) => o.value === v)) setInterest(v);
     };
     window.addEventListener("enquire-work", onPick);
     const fromUrl = new URLSearchParams(window.location.search).get("work");
     if (fromUrl) window.dispatchEvent(new CustomEvent("enquire-work", { detail: fromUrl }));
     return () => window.removeEventListener("enquire-work", onPick);
-  }, []);
+  }, [works]);
 
   const label = (v: string) => getWork(v)?.title ?? OTHER.find((o) => o.value === v)?.label ?? v;
 

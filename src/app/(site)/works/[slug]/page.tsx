@@ -3,29 +3,31 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { works, getWork, img } from "@/content/site";
+import { getContent, findWork } from "@/content/cms";
 import { EnquireLink } from "@/components/EnquireLink";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const { works } = await getContent();
   return works.map((w) => ({ slug: w.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/works/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const w = getWork(slug);
+  const w = findWork(await getContent(), slug);
   if (!w) return {};
   const description = `${w.title} (${w.year})${w.medium ? `, ${w.medium.toLowerCase()}` : ""}${w.size ? `, ${w.size}` : ""} by Tolu Aliki. ${w.story[0]}`;
   return {
     title: `${w.title}, ${w.year}`,
     description,
     alternates: { canonical: `/works/${w.slug}` },
-    openGraph: { title: `${w.title} — Tolu Aliki`, description, images: [{ url: img("works", w.slug), width: w.w, height: w.h, alt: w.alt }] },
-    twitter: { card: "summary_large_image", images: [img("works", w.slug)] },
+    openGraph: { title: `${w.title} — Tolu Aliki`, description, images: [{ url: w.image, width: w.w, height: w.h, alt: w.alt }] },
+    twitter: { card: "summary_large_image", images: [w.image] },
   };
 }
 
 export default async function WorkPage({ params }: PageProps<"/works/[slug]">) {
   const { slug } = await params;
+  const { works } = await getContent();
   const i = works.findIndex((w) => w.slug === slug);
   if (i < 0) notFound();
   const w = works[i];
@@ -37,7 +39,7 @@ export default async function WorkPage({ params }: PageProps<"/works/[slug]">) {
     <article className="work" style={{ "--accent": w.accent, "--on": w.on } as CSSProperties}>
       <div className="work__stage">
         <div className="work__art">
-          <Image src={img("works", w.slug)} alt={w.alt} width={w.w} height={w.h} sizes="(max-width: 900px) 92vw, 52vw" loading="eager" fetchPriority="high" />
+          <Image src={w.image} alt={w.alt} width={w.w} height={w.h} sizes="(max-width: 900px) 92vw, 52vw" loading="eager" fetchPriority="high" />
         </div>
         <div className="work__copy">
           <Link href="/#works" className="work__back">
@@ -72,8 +74,8 @@ export default async function WorkPage({ params }: PageProps<"/works/[slug]">) {
             )}
           </dl>
           <div className="work__story">
-            {w.story.map((p) => (
-              <p key={p}>{p}</p>
+            {w.story.map((p, n) => (
+              <p key={n}>{p}</p>
             ))}
           </div>
           <div className="work__ctas">
@@ -104,7 +106,7 @@ export default async function WorkPage({ params }: PageProps<"/works/[slug]">) {
             {more.map((m) => (
               <li key={m.slug} style={{ "--accent": m.accent } as CSSProperties}>
                 <Link href={`/works/${m.slug}`}>
-                  <Image src={img("works", m.slug, true)} alt={m.alt} width={m.w} height={m.h} sizes="(max-width: 700px) 45vw, 28vw" />
+                  <Image src={m.thumb} alt={m.alt} width={m.w} height={m.h} sizes="(max-width: 700px) 45vw, 28vw" />
                   <span>
                     <strong>{m.title}</strong> {m.year}
                   </span>

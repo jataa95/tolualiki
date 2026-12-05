@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
-import { site } from "@/content/site";
+import type { Content } from "@/content/cms";
 import { scrollToId } from "./SmoothScroll";
 
 export const links = [
@@ -23,7 +23,7 @@ export function onSectionClick(e: MouseEvent, id: string, after?: () => void) {
 }
 
 /** Masthead: hides while scrolling down, returns on the way up. */
-export function Nav() {
+export function Nav({ site }: { site: Content["site"] }) {
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<"top" | "shown" | "hidden">("top");
   const last = useRef(0);

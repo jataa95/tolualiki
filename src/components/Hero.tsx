@@ -1,19 +1,16 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { works, img, site } from "@/content/site";
+import type { Content } from "@/content/cms";
 import { SectionLink } from "./SectionLink";
 
-/** Paintings for the hang, in an order that alternates colour and format. */
-const hang = ["the-victor", "arrival", "summer-memoirs", "crude-strategy", "presence", "na-man-you-be", "dreams", "the-navigator", "the-new-phase", "guarded-peace", "the-billionaires-club"].map(
-  (s) => works.find((w) => w.slug === s)!,
-);
 
 /**
  * Gallery-wall hero: the name set full-width like vinyl lettering on a gallery
  * wall, above a slowly drifting hang of framed paintings with wall labels.
  */
-export function Hero() {
+export function Hero({ site, works: hang, lede }: Pick<Content, "site" | "works"> & { lede: string }) {
+  const [before, after] = splitLede(lede);
   return (
     <section className="hero" aria-label="Introduction">
       <div className="hero__top wrap">
@@ -37,8 +34,9 @@ export function Hero() {
 
       <div className="hero__row wrap">
         <p className="hero__lede">
-          Big colour for <em>quiet moments.</em> Portraits of love, family and ambition — oversized eyes, clean black lines and grounds of red, pink and
-          sky blue, painted in acrylic in Lagos.
+          {before}
+          {after && <em>{after}</em>}
+          {lede.slice(before.length + after.length)}
         </p>
         <div className="hero__ctas">
           <SectionLink id="works" className="btn btn--ink">
@@ -58,7 +56,7 @@ export function Hero() {
               <li key={`${copy}-${w.slug}`} className="hang__item" aria-hidden={copy === 1} style={{ "--accent": w.accent, "--ar": `${w.w} / ${w.h}` } as CSSProperties}>
                 <Link href={`/works/${w.slug}`} tabIndex={copy === 1 ? -1 : undefined}>
                   <span className="hang__frame">
-                    <Image src={img("works", w.slug, true)} alt={copy === 0 ? w.alt : ""} width={w.w} height={w.h} sizes="320px" loading={copy === 0 ? "eager" : "lazy"} />
+                    <Image src={w.thumb} alt={copy === 0 ? w.alt : ""} width={w.w} height={w.h} sizes="320px" loading={copy === 0 ? "eager" : "lazy"} />
                   </span>
                   <span className="hang__label">
                     <strong>{w.title}</strong>
@@ -75,4 +73,10 @@ export function Hero() {
       </div>
     </section>
   );
+}
+
+/** Shows "Big colour for quiet moments." with the second half in italics, as designed. */
+function splitLede(lede: string): [string, string] {
+  const m = /^(Big colour for )(quiet moments\.)/.exec(lede);
+  return m ? [m[1], m[2]] : [lede, ""];
 }
